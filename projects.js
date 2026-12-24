@@ -3,15 +3,15 @@
    caseHref can point to an existing local case section, or to a real published case URL. */
 (() => {
 'use strict';
-const CATEGORIES=[{id:'all',label:'Все'},{id:'ux-ui',label:'UX/UI'},{id:'graphic',label:'Графический дизайн'}];
+const CATEGORIES=[{id:'all',label:'Все'},{id:'ux-ui',label:'UX/UI'},{id:'web',label:'Веб-дизайн'},{id:'graphic',label:'Графический дизайн'},{id:'editing',label:'Монтаж'},{id:'motion',label:'Motion'}];
 const PROJECTS=[
- {id:'unet',title:'Юнет. Дары Камчатки',role:'Сайт-витрина',year:2026,category:'ux-ui',tags:['UX/UI','веб-дизайн','Tilda'],cover:'assets/unet-cover-v5.webp',coverAlt:'Первый экран опубликованной главной Юнета: вулканы, навигация и каталог продукции',coverStyle:'screenshot',coverWidth:1440,coverHeight:900,coverKicker:'Камчатка / Сайт-витрина',coverTitle:'Юнет',screen:'assets/home.webp',caseHref:'#unet'}
+ {id:'unet',title:'Юнет. Дары Камчатки',role:'Сайт-витрина',year:2026,categories:['ux-ui','web'],tags:['UX/UI','веб-дизайн','Tilda'],cover:'assets/unet-cover-v5.webp',coverAlt:'Первый экран опубликованной главной Юнета: вулканы, навигация и каталог продукции',coverStyle:'screenshot',coverWidth:1440,coverHeight:900,coverKicker:'Камчатка / Сайт-витрина',coverTitle:'Юнет',screen:'assets/home.webp',caseHref:'#unet'}
 ];
 let selected=null,filter='all',ready=false;
 const get=id=>PROJECTS.find(p=>p.id===id)||null;
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
 const el=(tag,cls,text)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(text!==undefined)a.textContent=text;return a};
-const shown=()=>filter==='all'?PROJECTS:PROJECTS.filter(p=>p.category===filter);
+const shown=()=>filter==='all'?PROJECTS:PROJECTS.filter(p=>(p.categories||[p.category]).includes(filter));
 function renderCards(){
  const holder=q('#projectList');if(!holder)return;
  holder.replaceChildren();const visible=shown();
@@ -21,11 +21,11 @@ function renderCards(){
   const titleCopy=el('span');titleCopy.append(el('strong','',p.title),el('small','',p.role+', '+p.year));const arrow=el('i','detail-arrow','↗');arrow.setAttribute('aria-hidden','true');title.append(titleCopy,arrow);
   const tags=el('p','tags');p.tags.forEach((t,i)=>{if(i)tags.append(' ',el('span','','·'),' ');tags.append(t)});
   const screenshot=p.coverStyle==='screenshot',shell=el('div','cover-wrap'+(screenshot?' screenshot-wrap':''));
-  const select=el('button','cover project-preview'+(screenshot?' project-screenshot':''));select.type='button';select.dataset.previewProject=p.id;select.setAttribute('aria-label','Показать '+p.title+' на мониторе');select.setAttribute('aria-pressed',String(selected===p.id));
+  const select=el('a','cover project-open-cover'+(screenshot?' project-screenshot':''));select.href=p.caseHref;select.dataset.openProject=p.id;select.setAttribute('aria-label','Открыть кейс '+p.title);
   const im=el('img');im.src=p.cover;im.alt=p.coverAlt;im.width=p.coverWidth||1536;im.height=p.coverHeight||1024;select.append(im);
   if(!screenshot){const wash=el('span','cover-wash'),copy=el('span','cover-copy'),bold=el('b','',p.coverTitle||p.title);bold.append(el('span','','.'));copy.append(el('small','',p.coverKicker||p.role),bold);select.append(wash,copy)}
   const open=el('a','cover-link','Открыть кейс ↗');open.href=p.caseHref;open.dataset.openProject=p.id;open.setAttribute('aria-label','Открыть кейс '+p.title);shell.append(select,open);
-  card.append(title,tags,shell);holder.append(card);
+  const actions=el('div','project-card-actions');const preview=el('button','project-preview-action',selected===p.id?'На мониторе ✓':'Показать на мониторе');preview.type='button';preview.dataset.previewProject=p.id;preview.setAttribute('aria-label','Показать '+p.title+' на мониторе без открытия кейса');preview.setAttribute('aria-pressed',String(selected===p.id));actions.append(preview);card.append(title,tags,shell,actions);holder.append(card);
  });
  if(!visible.length){const empty=el('div','project-empty');const title=el('strong','','Пока нет проектов');const desc=el('p','','В этой категории ещё нет опубликованных работ.');const back=el('button','project-empty-back','Показать все проекты');back.type='button';back.dataset.filterProject='all';empty.append(title,desc,back);holder.append(empty)}
 }
@@ -45,9 +45,9 @@ function mount(){
 }
 function refresh(){
  if(!ready)return;
- qa('[data-preview-project]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.previewProject===selected)));
+ qa('[data-preview-project]').forEach(x=>{const on=x.dataset.previewProject===selected;x.setAttribute('aria-pressed',String(on));x.textContent=on?'На мониторе ✓':'Показать на мониторе'});
  qa('#projectFilter [data-filter-project]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.filterProject===filter)));
- const p=get(selected);q('#previewLabel').textContent=p?'На мониторе: '+p.title:shown().length?'На мониторе: «Змейка» · выбери проект':'На мониторе: «Змейка»';
+ const p=get(selected);q('#previewLabel').textContent=p?'На мониторе: '+p.title:'На мониторе: «Змейка»';
  q('#resetPreview').hidden=!p;
  document.documentElement.dataset.selectedProject=p?.id||'';
  document.documentElement.dataset.projectTotal=String(PROJECTS.length).padStart(2,'0');
