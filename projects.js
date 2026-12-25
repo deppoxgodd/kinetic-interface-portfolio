@@ -5,7 +5,7 @@
 'use strict';
 const CATEGORIES=[{id:'all',label:'Все'},{id:'ux-ui',label:'UX/UI'},{id:'web',label:'Веб-дизайн'},{id:'graphic',label:'Графический дизайн'},{id:'editing',label:'Монтаж'},{id:'motion',label:'Motion'}];
 const PROJECTS=[
- {id:'unet',title:'Юнет. Дары Камчатки',role:'Сайт-витрина',year:2026,categories:['ux-ui','web'],tags:['UX/UI','веб-дизайн','Tilda'],cover:'assets/unet-cover-v5.webp',coverAlt:'Первый экран опубликованной главной Юнета: вулканы, навигация и каталог продукции',coverStyle:'screenshot',coverWidth:1440,coverHeight:900,coverKicker:'Камчатка / Сайт-витрина',coverTitle:'Юнет',screen:'assets/home.webp',caseHref:'#unet'}
+ {id:'unet',title:'Юнет. Дары Камчатки',role:'Сайт-витрина',year:2026,categories:['ux-ui','web'],tags:['UX/UI','Веб-дизайн','Tilda'],cover:'assets/unet-cover-v5.webp',coverAlt:'Первый экран опубликованной главной Юнета: вулканы, навигация и каталог продукции',coverStyle:'screenshot',coverWidth:1440,coverHeight:900,coverKicker:'Камчатка / Сайт-витрина',coverTitle:'Юнет',screen:'assets/home.webp',caseHref:'#unet'}
 ];
 let selected=null,filter='all',ready=false;
 const get=id=>PROJECTS.find(p=>p.id===id)||null;
@@ -19,7 +19,7 @@ function renderCards(){
   const card=el('article','project-card');
   const title=el('a','work-caption');title.href=p.caseHref;title.dataset.openProject=p.id;
   const titleCopy=el('span');titleCopy.append(el('strong','',p.title),el('small','',p.role+', '+p.year));const arrow=el('i','detail-arrow','↗');arrow.setAttribute('aria-hidden','true');title.append(titleCopy,arrow);
-  const tags=el('p','tags');p.tags.forEach((t,i)=>{if(i)tags.append(' ',el('span','','·'),' ');tags.append(t)});
+  const tags=el('p','tags');p.tags.forEach(t=>tags.append(el('span','',t)));
   const screenshot=p.coverStyle==='screenshot',shell=el('div','cover-wrap'+(screenshot?' screenshot-wrap':''));
   const select=el('a','cover project-open-cover'+(screenshot?' project-screenshot':''));select.href=p.caseHref;select.dataset.openProject=p.id;select.setAttribute('aria-label','Открыть кейс '+p.title);
   const im=el('img');im.src=p.cover;im.alt=p.coverAlt;im.width=p.coverWidth||1536;im.height=p.coverHeight||1024;select.append(im);
@@ -41,6 +41,15 @@ function mount(){
   if(link)choose(link.dataset.openProject);
  });
  const bar=q('#previewStatus');if(bar){bar.hidden=false;q('#resetPreview').addEventListener('click',()=>choose(null))}
+ PROJECTS.forEach((project,index)=>{
+  const next=PROJECTS[(index+1)%PROJECTS.length];
+  if(next===project||!project.caseHref.startsWith('#'))return;
+  const actions=q(project.caseHref+' .case-actions');
+  if(!actions)return;
+  const link=el('a','under','Следующий кейс →');
+  link.href=next.caseHref;
+  actions.append(link);
+ });
  ready=true;renderCards();refresh()
 }
 function refresh(){
